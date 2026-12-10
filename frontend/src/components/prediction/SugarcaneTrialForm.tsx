@@ -131,23 +131,25 @@ export const SugarcaneTrialForm: React.FC<SugarcaneTrialFormProps> = ({
     e.preventDefault();
     setIsLoading(true);
 
+    const safeNum = (val: number, fallback: number) => (Number.isFinite(val) ? val : fallback);
+
     const payload = {
-      rainfall_mm: rainfall,
-      avg_temperature_celsius: temperature,
-      sunlight_hours_per_day: sunlight,
-      nitrogen_n_kg_per_acre: nitrogen,
-      phosphorus_p_kg_per_acre: phosphorus,
-      potassium_k_kg_per_acre: potassium,
+      rainfall_mm: safeNum(rainfall, 1450),
+      avg_temperature_celsius: safeNum(temperature, 32.5),
+      sunlight_hours_per_day: safeNum(sunlight, 8.5),
+      nitrogen_n_kg_per_acre: safeNum(nitrogen, 180),
+      phosphorus_p_kg_per_acre: safeNum(phosphorus, 65),
+      potassium_k_kg_per_acre: safeNum(potassium, 80),
       soil_type: soilType,
-      crop_duration_days: duration,
-      irrigation_frequency_per_month: irrigation,
-      pest_control_applied: pestControl,
+      crop_duration_days: Math.round(safeNum(duration, 380)),
+      irrigation_frequency_per_month: Math.round(safeNum(irrigation, 3)),
+      pest_control_applied: pestControl ? 1 : 0,
       seed_variety: seedVariety
     };
 
     try {
       const res = await apiService.predictSugarcaneTrial(payload);
-      if (res && res.predicted_yield) {
+      if (res && typeof res.predicted_yield === 'number') {
         // Adapt response into PredictionRecord shape for the right-hand panel
         const predRecord: PredictionRecord = {
           id: res.id || `TRIAL-${Date.now().toString(36).toUpperCase()}`,
@@ -155,7 +157,7 @@ export const SugarcaneTrialForm: React.FC<SugarcaneTrialFormProps> = ({
           crop: 'Sugarcane',
           location: `Trial Plot (${soilType})`,
           district: `Cultivar ${seedVariety}`,
-          season: `${duration} Days Cycle`,
+          season: `${payload.crop_duration_days} Days Cycle`,
           year: 2025,
           predicted_yield: res.predicted_yield,
           unit: 'Quintal/Acre',
@@ -167,17 +169,17 @@ export const SugarcaneTrialForm: React.FC<SugarcaneTrialFormProps> = ({
             crop: 'Sugarcane',
             location: soilType,
             district: seedVariety,
-            season: `${duration}d`,
+            season: `${payload.crop_duration_days}d`,
             year: 2025,
             historical_yield: res.predicted_yield,
-            temperature,
-            rainfall,
+            temperature: payload.avg_temperature_celsius,
+            rainfall: payload.rainfall_mm,
             humidity: 65,
             soil_moisture: 38,
             soil_ph: 6.8,
-            nitrogen,
-            phosphorus,
-            potassium,
+            nitrogen: payload.nitrogen_n_kg_per_acre,
+            phosphorus: payload.phosphorus_p_kg_per_acre,
+            potassium: payload.potassium_k_kg_per_acre,
             oni_index: -0.2,
             climate_state: 'Neutral'
           },
@@ -185,22 +187,22 @@ export const SugarcaneTrialForm: React.FC<SugarcaneTrialFormProps> = ({
           feature_importance: res.feature_importance || [],
           insights: res.insights || {
             summary: `High-fidelity agronomic trial response for cultivar ${seedVariety}.`,
-            positive_factors: [`Optimal fertilizer synergy (${nitrogen} N, ${phosphorus} P, ${potassium} K kg/acre).`],
+            positive_factors: [`Optimal fertilizer synergy (${payload.nitrogen_n_kg_per_acre} N, ${payload.phosphorus_p_kg_per_acre} P, ${payload.potassium_k_kg_per_acre} K kg/acre).`],
             risk_factors: pestControl === 0 ? ['Absence of pest control reduces expected yield by ~120 Q/Acre.'] : [],
             top_influencing_factors: ['Rainfall & Duration', 'Nitrogen Application', 'Soil Fertility'],
-            confidence_explanation: 'Validated with 120-trial multi-model voting regressor (R² = 0.9993).'
+            confidence_explanation: 'Validated with 90-trial 5-fold CV multi-model voting regressor (R² = 0.9804).'
           },
-          status: 'Active'
+          status: 'Active',
+          persistence: res.persistence
         };
 
         onGenerateTrial(predRecord);
-        addToast(`Trial Prediction: ${res.predicted_yield} Q/Acre (${res.yield_tonnes_per_hectare || (res.predicted_yield * 0.2471).toFixed(2)} T/Ha)`, 'success');
       } else {
         addToast('Received unexpected response from trial prediction model', 'error');
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      addToast('Failed to execute sugarcane trial prediction', 'error');
+      addToast(err?.message || 'Failed to execute sugarcane trial prediction', 'error');
     } finally {
       setIsLoading(false);
     }
@@ -210,20 +212,20 @@ export const SugarcaneTrialForm: React.FC<SugarcaneTrialFormProps> = ({
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Quick Benchmark Preset Ribbons */}
       <div className="p-3.5 rounded-2xl bg-emerald-500/10 dark:bg-emerald-950/30 border border-emerald-500/20">
-        <div className="flex items-center justify-between mb-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <span className="text-sm font-bold text-forest-900 dark:text-emerald-300 flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-emerald-600" />
-            Standard Benchmark Presets (Dataset DATA-004)
+            <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>Standard Benchmark Presets (Dataset DATA-004)</span>
           </span>
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Click to autofill parameters</span>
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">Click to autofill parameters</span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-2.5">
           {PRESETS.map((p, idx) => (
             <button
               key={idx}
               type="button"
               onClick={() => applyPreset(p)}
-              className="text-left p-2.5 rounded-xl bg-white dark:bg-forest-900 border border-emerald-500/15 hover:border-emerald-500/50 hover:shadow-sm transition-all text-xs"
+              className="text-left p-2.5 rounded-xl bg-white dark:bg-forest-900 border border-emerald-500/15 hover:border-emerald-500/50 hover:shadow-sm transition-all text-xs cursor-pointer"
             >
               <div className="font-bold text-forest-900 dark:text-white truncate text-xs">{p.name}</div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{p.variety} • {p.soil}</div>

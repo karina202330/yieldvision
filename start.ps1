@@ -7,7 +7,7 @@ Write-Host "========================================================" -Foregroun
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 
 # Launch Backend in new window
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$ScriptDir\backend'; python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$ScriptDir\backend'; py -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload"
 
 # Launch Frontend in new window
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$ScriptDir\frontend'; npm run dev"

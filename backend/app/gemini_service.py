@@ -149,7 +149,7 @@ class GeminiAgronomicService:
                 f"Crop Duration ({inputs.get('crop_duration_days', 380)} days)",
                 f"Soil Medium ({soil})"
             ],
-            "confidence_explanation": f"Model ensemble calibrated on ICAR agronomic field trials (R² = 0.9993) with low inter-estimator variance."
+            "confidence_explanation": f"Model ensemble calibrated on ICAR agronomic field trials (5-fold CV R² = 0.9804) with low inter-estimator variance."
         }
 
 gemini_service = GeminiAgronomicService()

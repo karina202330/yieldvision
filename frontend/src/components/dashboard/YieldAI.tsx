@@ -6,12 +6,8 @@ import {
   X, 
   ArrowUp, 
   ChevronRight, 
-  RotateCcw,
-  Mic,
-  MicOff,
-  Volume2
+  RotateCcw
 } from 'lucide-react';
-import { speakFarmerGuidance, stopFarmerGuidance } from '../../i18n';
 
 interface ChatMessage {
   id: string;
@@ -43,10 +39,8 @@ export const YieldAI: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isListening, setIsListening] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const recognitionRef = useRef<any>(null);
 
   const getGreeting = (): string => {
     switch (language) {
@@ -281,70 +275,16 @@ export const YieldAI: React.FC = () => {
     }
   }, [messages, loading, isOpen]);
 
-  // Focus input when opened
+  // Focus input and listen for Escape key when opened
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 150);
-    }
+    if (!isOpen) return;
+    setTimeout(() => inputRef.current?.focus(), 150);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen]);
-
-  // Voice speech-to-text handling
-  const handleToggleVoice = () => {
-    if (typeof window === 'undefined') return;
-
-    const SpeechRecognition =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-      alert('Speech Recognition is not supported by your browser. Please type your question.');
-      return;
-    }
-
-    if (isListening) {
-      recognitionRef.current?.stop();
-      setIsListening(false);
-      return;
-    }
-
-    try {
-      const recognition = new SpeechRecognition();
-      recognitionRef.current = recognition;
-      recognition.continuous = false;
-      recognition.interimResults = false;
-
-      // Select BCP-47 regional language tag
-      const langMap: Record<string, string> = {
-        mr: 'mr-IN',
-        hi: 'hi-IN',
-        kn: 'kn-IN',
-        ta: 'ta-IN',
-        te: 'te-IN',
-        gu: 'gu-IN',
-        pa: 'pa-IN',
-        bn: 'bn-IN',
-        ml: 'ml-IN',
-        or: 'or-IN',
-        as: 'as-IN',
-        en: 'en-IN'
-      };
-      recognition.lang = langMap[language] || 'hi-IN';
-
-      recognition.onstart = () => setIsListening(true);
-      recognition.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript;
-        if (transcript) {
-          setInput(transcript);
-          handleSendMessage(transcript);
-        }
-      };
-      recognition.onerror = () => setIsListening(false);
-      recognition.onend = () => setIsListening(false);
-
-      recognition.start();
-    } catch {
-      setIsListening(false);
-    }
-  };
 
   const handleSendMessage = async (textToSend?: string) => {
     const query = (textToSend || input).trim();
@@ -454,14 +394,18 @@ export const YieldAI: React.FC = () => {
 
       {/* 2. Open Chat Panel */}
       {isOpen && (
-        <div className="fixed bottom-20 right-4 sm:right-6 z-50 w-[calc(100vw-32px)] sm:w-[410px] h-[560px] max-h-[78vh] sm:max-h-[600px] flex flex-col bg-white/95 dark:bg-[#07241A]/95 backdrop-blur-2xl border border-emerald-500/25 dark:border-emerald-400/20 rounded-3xl shadow-[0_20px_50px_rgba(6,78,59,0.25)] overflow-hidden animate-in fade-in slide-in-from-bottom-3 duration-200">
+        <div
+          role="dialog"
+          aria-label="YieldAI Assistant"
+          className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-50 w-[calc(100vw-32px)] sm:w-[410px] h-[520px] max-h-[calc(100vh-6rem)] flex flex-col bg-white/95 dark:bg-[#07241A]/95 backdrop-blur-2xl border border-emerald-500/25 dark:border-emerald-400/20 rounded-3xl shadow-[0_20px_50px_rgba(6,78,59,0.25)] overflow-hidden animate-in fade-in slide-in-from-bottom-3 duration-200"
+        >
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-3.5 bg-gradient-to-r from-[#064E3B] to-[#0A5C46] text-white border-b border-emerald-600/30">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-300/30 flex items-center justify-center text-emerald-300">
+          <div className="shrink-0 flex items-center justify-between px-5 py-3.5 bg-gradient-to-r from-[#064E3B] to-[#0A5C46] text-white border-b border-emerald-600/30">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-300/30 flex items-center justify-center text-emerald-300 shrink-0">
                 <span className="text-sm font-bold">✦</span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <h3 className="font-semibold text-sm tracking-tight text-white leading-tight">
                     YieldAI
@@ -471,14 +415,15 @@ export const YieldAI: React.FC = () => {
                     Active
                   </span>
                 </div>
-                <p className="text-[11px] text-emerald-200/80 leading-none mt-0.5">
+                <p className="text-[11px] text-emerald-200/80 leading-none mt-0.5 truncate">
                   {t('yieldai.subtitle')}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
+                type="button"
                 onClick={handleResetChat}
                 className="p-1.5 rounded-lg text-emerald-200/80 hover:text-white hover:bg-emerald-600/30 transition-colors cursor-pointer"
                 title="Reset Conversation"
@@ -487,12 +432,14 @@ export const YieldAI: React.FC = () => {
                 <RotateCcw className="w-4 h-4" />
               </button>
               <button
+                type="button"
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-lg text-emerald-200/80 hover:text-white hover:bg-emerald-600/30 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors cursor-pointer"
                 title="Close YieldAI"
                 aria-label="Close YieldAI"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
+                <span>Close</span>
               </button>
             </div>
           </div>
@@ -529,7 +476,15 @@ export const YieldAI: React.FC = () => {
                     }
                   `}
                 >
-                  {msg.text}
+                  {msg.text.split(/(\*\*[^*]+\*\*)/g).map((part, idx) =>
+                    part.startsWith('**') && part.endsWith('**') ? (
+                      <strong key={idx} className="font-semibold">
+                        {part.slice(2, -2)}
+                      </strong>
+                    ) : (
+                      <React.Fragment key={idx}>{part}</React.Fragment>
+                    )
+                  )}
                 </div>
 
                 {/* Optional Action Shortcuts */}
@@ -590,21 +545,6 @@ export const YieldAI: React.FC = () => {
           {/* Input Box Footer */}
           <div className="p-3 bg-white dark:bg-[#07241A] border-t border-emerald-500/15">
             <div className="flex items-end gap-2 bg-[#FAFCF9] dark:bg-[#041F16] border border-emerald-500/25 rounded-2xl p-1.5 focus-within:border-emerald-600 focus-within:ring-1 focus-within:ring-emerald-600/30 transition-all">
-              {/* Voice Input Microphone Button */}
-              <button
-                type="button"
-                onClick={handleToggleVoice}
-                className={`p-2 rounded-xl transition-all cursor-pointer shrink-0 ${
-                  isListening
-                    ? 'bg-red-500 text-white animate-pulse'
-                    : 'text-slate-500 hover:text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-forest-900'
-                }`}
-                title={isListening ? 'Listening... Speak now' : 'Voice Input (बोलून विचारा)'}
-                aria-label="Voice input"
-              >
-                {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-              </button>
-
               <textarea
                 ref={inputRef}
                 value={input}

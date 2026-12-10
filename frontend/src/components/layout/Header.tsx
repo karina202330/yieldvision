@@ -94,11 +94,13 @@ export const Header: React.FC<HeaderProps> = ({ onMenuToggle, onOpenHelp }) => {
   return (
     <header className="sticky top-0 z-30 w-full bg-white/75 dark:bg-forest-950/85 backdrop-blur-md border-b border-emerald-500/10 px-4 sm:px-6 py-3 transition-colors">
       <div className="flex items-center justify-between gap-3 max-w-7xl mx-auto">
-        {/* Left: Mobile hamburger & breadcrumb/status */}
+        {/* Left: Sidebar open/close toggle */}
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={onMenuToggle}
-            className="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-forest-900 transition-colors"
+            className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-forest-900 transition-colors cursor-pointer"
+            title="Toggle sidebar"
             aria-label="Toggle navigation menu"
           >
             <Menu className="w-5 h-5" />
@@ -106,7 +108,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuToggle, onOpenHelp }) => {
         </div>
 
         {/* Center/Right: Interactive Top Controls */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div className="flex items-center justify-end flex-wrap gap-2 sm:gap-2.5 min-w-0">
           {/* 1. Farmer Mode Pill Toggle */}
           <button
             type="button"

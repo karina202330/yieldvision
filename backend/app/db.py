@@ -4,21 +4,18 @@ import json
 from datetime import datetime
 from typing import List, Dict, Any, Optional
 
+from .supabase_service import supabase_service
+
 DB_PATH = os.path.join(os.path.dirname(__file__), "yieldvision.db")
 
 def get_supabase_info() -> Dict[str, Any]:
-    supabase_url = os.getenv("SUPABASE_URL", "https://pelorvbgtmjcrtsyjalj.supabase.co")
-    supabase_key = os.getenv("SUPABASE_KEY", "sb_publishable_IW_Wwf61-_1vAEph6j5FFQ_93P_tU6w")
-    db_url = os.getenv("DATABASE_URL", "postgresql://postgres:[YOUR-PASSWORD]@db.pelorvbgtmjcrtsyjalj.supabase.co:5432/postgres")
-    has_pwd = "[YOUR-PASSWORD]" not in db_url
+    health = supabase_service.check_health()
+    db_url = os.getenv("DATABASE_URL", "")
+    has_pwd = bool(db_url and "[YOUR-PASSWORD]" not in db_url)
     return {
-        "configured": True,
-        "project_url": supabase_url,
-        "publishable_key_set": bool(supabase_key),
-        "publishable_key_prefix": (supabase_key[:16] + "...") if supabase_key else None,
-        "direct_postgres_status": "Password configured" if has_pwd else "Awaiting database password",
-        "primary_storage": "Supabase Cloud REST + SQLite High-Speed Local Cache",
-        "schema_file": "supabase_schema.sql"
+        **health,
+        "direct_postgres_status": "Password configured" if has_pwd else "Not configured (using Supabase REST API)",
+        "primary_storage": "Supabase Cloud PostgreSQL + SQLite Local Cache",
     }
 
 def get_db():
@@ -107,11 +104,11 @@ def seed_predictions(conn):
     cursor.execute("DELETE FROM predictions")
     
     model_outputs = {
-        "Voting Regressor": {"prediction": 484.29, "mae": 2.12, "rmse": 2.79, "r2": 0.9993, "weight": 1.0},
-        "Support Vector Regressor (SVR)": {"prediction": 484.30, "mae": 1.58, "rmse": 1.98, "r2": 0.9997, "weight": 0.45},
-        "Decision Tree": {"prediction": 485.30, "mae": 1.87, "rmse": 2.48, "r2": 0.9995, "weight": 0.25},
-        "Random Forest": {"prediction": 484.38, "mae": 3.20, "rmse": 4.26, "r2": 0.9984, "weight": 0.20},
-        "Linear Regression": {"prediction": 481.53, "mae": 11.31, "rmse": 16.82, "r2": 0.9754, "weight": 0.10}
+        "Voting Regressor": {"prediction": 484.29, "mae": 10.64, "rmse": 14.54, "r2": 0.9804, "weight": 1.0},
+        "Random Forest": {"prediction": 484.38, "mae": 12.66, "rmse": 17.54, "r2": 0.9689, "weight": 0.35},
+        "Support Vector Regressor (SVR)": {"prediction": 484.30, "mae": 12.76, "rmse": 19.94, "r2": 0.9667, "weight": 0.35},
+        "Decision Tree": {"prediction": 485.30, "mae": 14.45, "rmse": 18.42, "r2": 0.9683, "weight": 0.20},
+        "Linear Regression": {"prediction": 481.53, "mae": 14.97, "rmse": 18.60, "r2": 0.9697, "weight": 0.10}
     }
     
     feature_importance = [
@@ -157,7 +154,7 @@ def seed_predictions(conn):
                 ],
                 "risk_factors": ["High summer evapotranspiration requires maintaining 3-week irrigation frequency."],
                 "top_influencing_factors": ["Nitrogen (180 kg/acre)", "Crop Duration (380 days)", "Alluvial Loam"],
-                "confidence_explanation": "Empirically validated on 120-trial multi-model voting regressor (R² = 0.9993)."
+                "confidence_explanation": "Empirically validated via 5-fold cross-validation on 90 unique agronomic trials (R² = 0.9804)."
             }),
             "Active"
         ),

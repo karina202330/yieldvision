@@ -230,20 +230,20 @@ class MLService:
         evals_meta = self.evaluations or {}
         weights_map = {
             "Voting Regressor": 1.0,
-            "Support Vector Regressor (SVR)": 0.45,
-            "Decision Tree": 0.25,
-            "Random Forest": 0.20,
+            "Random Forest": 0.35,
+            "Support Vector Regressor (SVR)": 0.35,
+            "Decision Tree": 0.20,
             "Linear Regression": 0.10
         }
 
         for name, model in self.models.items():
             pred = float(model.predict(df_features)[0])
-            m_eval = evals_meta.get(name, {"mae": 2.12, "rmse": 2.79, "r2": 0.9993})
+            m_eval = evals_meta.get(name, {"mae": 10.636, "rmse": 14.542, "r2": 0.9804})
             outputs[name] = {
                 "prediction": round(pred, 2),
-                "mae": m_eval.get("mae", 2.12),
-                "rmse": m_eval.get("rmse", 2.79),
-                "r2": m_eval.get("r2", 0.999),
+                "mae": m_eval.get("mae", 10.636),
+                "rmse": m_eval.get("rmse", 14.542),
+                "r2": m_eval.get("r2", 0.9804),
                 "weight": weights_map.get(name, 0.2)
             }
             if name != "Voting Regressor":
@@ -359,7 +359,7 @@ class MLService:
             risks.append("Absence of pest control exposes stalks to significant internode borer damage, reducing sugar purity.")
 
         summary = f"Agronomic ensemble models project {q_yield:.1f} Quintal/Acre (~{t_yield:.1f} T/Ha) for {variety} in {soil} soil with {conf}% confidence."
-        conf_exp = f"Model ensemble calibrated on 120 ICAR agronomic field trials (R² = 0.9993, RMSE = 2.79 Q/Acre) with low inter-estimator variance."
+        conf_exp = f"Model ensemble calibrated on 90 unique ICAR agronomic field trials (5-fold CV R² = 0.9804, RMSE = 14.54 Q/Acre) with low inter-estimator variance."
 
         return {
             "summary": summary,

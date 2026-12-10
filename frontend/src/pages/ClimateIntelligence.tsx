@@ -80,7 +80,7 @@ export const ClimateIntelligence: React.FC = () => {
       </div>
 
       {/* CLIMATE SUMMARY CARDS (6 Indicators) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3.5">
         {/* 1. ONI Value */}
         <GlassCard padding="sm" className="space-y-1">
           <div className="flex items-center justify-between text-slate-400">
@@ -190,9 +190,9 @@ export const ClimateIntelligence: React.FC = () => {
       </GlassCard>
 
       {/* TWO COLUMN ROW: Climate Heatmap & Model Vulnerability */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* LEFT COLUMN: Thermal & Precipitation Heatmap (6 cols) */}
-        <div className="lg:col-span-6 space-y-4">
+        <div className="xl:col-span-6 space-y-4 min-w-0">
           <GlassCard padding="md" className="space-y-4">
             <div className="border-b border-emerald-500/10 pb-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-forest-900 dark:text-white">
@@ -282,7 +282,7 @@ export const ClimateIntelligence: React.FC = () => {
         </div>
 
         {/* RIGHT COLUMN: Climate Alerts & Actionable Mitigations (6 cols) */}
-        <div className="lg:col-span-6 space-y-4">
+        <div className="xl:col-span-6 space-y-4 min-w-0">
           <GlassCard padding="md" className="space-y-4">
             <div className="flex items-center justify-between border-b border-emerald-500/10 pb-3">
               <div>

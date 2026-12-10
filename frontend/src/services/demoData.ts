@@ -120,11 +120,11 @@ export const samplePredictionsHistory: PredictionRecord[] = [
       climate_state: 'Neutral'
     },
     model_outputs: {
-      'Support Vector Regression (SVR)': { prediction: 422.1, mae: 1.58, rmse: 1.98, r2: 0.9997, weight: 0.45 },
-      'Decision Tree': { prediction: 421.5, mae: 1.87, rmse: 2.48, r2: 0.9995, weight: 0.25 },
-      'Voting Regressor': { prediction: 421.5, mae: 2.12, rmse: 2.79, r2: 0.9993, weight: 1.0 },
-      'Random Forest': { prediction: 420.8, mae: 3.20, rmse: 4.26, r2: 0.9984, weight: 0.20 },
-      'Linear Regression': { prediction: 424.3, mae: 11.31, rmse: 16.82, r2: 0.9754, weight: 0.10 }
+      'Voting Regressor': { prediction: 421.5, mae: 10.64, rmse: 14.54, r2: 0.9804, weight: 1.0 },
+      'Random Forest': { prediction: 420.8, mae: 12.66, rmse: 17.54, r2: 0.9689, weight: 0.35 },
+      'Support Vector Regression (SVR)': { prediction: 422.1, mae: 12.76, rmse: 19.94, r2: 0.9667, weight: 0.35 },
+      'Decision Tree': { prediction: 421.5, mae: 14.45, rmse: 18.42, r2: 0.9683, weight: 0.20 },
+      'Linear Regression': { prediction: 424.3, mae: 14.97, rmse: 18.60, r2: 0.9697, weight: 0.10 }
     },
     feature_importance: [
       { feature: 'Rainfall', importance: 0.324, category: 'Weather' },
@@ -248,11 +248,11 @@ export const samplePredictionsHistory: PredictionRecord[] = [
       climate_state: 'Neutral'
     },
     model_outputs: {
-      'Support Vector Regression (SVR)': { prediction: 493.1, mae: 1.58, rmse: 1.98, r2: 0.9997, weight: 0.45 },
-      'Decision Tree': { prediction: 492.4, mae: 1.87, rmse: 2.48, r2: 0.9995, weight: 0.25 },
-      'Voting Regressor': { prediction: 492.4, mae: 2.12, rmse: 2.79, r2: 0.9993, weight: 1.0 },
-      'Random Forest': { prediction: 491.8, mae: 3.20, rmse: 4.26, r2: 0.9984, weight: 0.20 },
-      'Linear Regression': { prediction: 488.6, mae: 11.31, rmse: 16.82, r2: 0.9754, weight: 0.10 }
+      'Voting Regressor': { prediction: 492.4, mae: 10.64, rmse: 14.54, r2: 0.9804, weight: 1.0 },
+      'Random Forest': { prediction: 491.8, mae: 12.66, rmse: 17.54, r2: 0.9689, weight: 0.35 },
+      'Support Vector Regression (SVR)': { prediction: 493.1, mae: 12.76, rmse: 19.94, r2: 0.9667, weight: 0.35 },
+      'Decision Tree': { prediction: 492.4, mae: 14.45, rmse: 18.42, r2: 0.9683, weight: 0.20 },
+      'Linear Regression': { prediction: 488.6, mae: 14.97, rmse: 18.60, r2: 0.9697, weight: 0.10 }
     },
     feature_importance: [
       { feature: 'Rainfall', importance: 0.315, category: 'Weather' },

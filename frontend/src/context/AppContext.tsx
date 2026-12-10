@@ -14,7 +14,7 @@ import {
   whatIfPresets
 } from '../services/demoData';
 import { apiService } from '../services/api';
-import { supabase, checkSupabaseConnection, isSupabaseConfigured, SupabaseConnectionStatus } from '../lib/supabase';
+import { supabase, checkSupabaseConnection, isSupabaseConfigured, SUPABASE_PROJECT_URL, SupabaseConnectionStatus } from '../lib/supabase';
 import { LanguageCode, t as translateI18n } from '../lib/i18n';
 
 export interface UserProfile {
@@ -137,7 +137,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [supabaseStatus, setSupabaseStatus] = useState<SupabaseConnectionStatus>({
     connected: isSupabaseConfigured,
     message: isSupabaseConfigured ? 'Supabase project connected' : 'Supabase not configured',
-    url: 'https://pelorvbgtmjcrtsyjalj.supabase.co',
+    url: SUPABASE_PROJECT_URL || 'Not configured',
     hasTables: false
   });
 
@@ -152,6 +152,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     refreshSupabaseStatus();
+
+    if (!supabase) return;
 
     // Listen for real Supabase Auth session changes
     const { data: authSub } = supabase.auth.onAuthStateChange(async (_event, session) => {
@@ -181,7 +183,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const login = async (email?: string, password?: string, name?: string): Promise<boolean> => {
     setIsGenerating(true);
 
-    if (email && password && isSupabaseConfigured) {
+    if (email && password && isSupabaseConfigured && supabase) {
       try {
         const { data, error } = await supabase.auth.signInWithPassword({
           email,
@@ -231,7 +233,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const signUp = async (email: string, password: string, name: string): Promise<{ success: boolean; message: string }> => {
     setIsGenerating(true);
     try {
-      if (isSupabaseConfigured) {
+      if (isSupabaseConfigured && supabase) {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
@@ -262,7 +264,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const logout = async () => {
     try {
-      if (isSupabaseConfigured) {
+      if (isSupabaseConfigured && supabase) {
         await supabase.auth.signOut();
       }
     } catch {}
@@ -311,8 +313,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const refreshHistory = async () => {
     try {
-      const records = await apiService.getPredictions();
-      if (records && records.length > 0) {
+      const records = await apiService.getPredictions({ limit: 200 });
+      if (Array.isArray(records)) {
         setHistoryList(records);
       }
     } catch (err) {
@@ -321,11 +323,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const deleteHistoryItem = async (id: string) => {
-    try {
-      await fetch(`/api/predictions/${id}`, { method: 'DELETE' });
-    } catch {}
+    const res = await apiService.deletePrediction(id);
+    if (!res.ok) {
+      addToast(res.error || 'Failed to delete prediction from database', 'error');
+      return;
+    }
     setHistoryList(prev => prev.filter(item => item.id !== id));
-    addToast('Prediction deleted from history', 'info');
+    addToast('Prediction deleted from database', 'info');
   };
 
   const addScenario = (scenario: ScenarioItem) => {

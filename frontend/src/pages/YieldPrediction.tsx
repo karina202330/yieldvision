@@ -19,16 +19,37 @@ export const YieldPrediction: React.FC<YieldPredictionProps> = ({ onOpenReportMo
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [predictionMode, setPredictionMode] = useState<'regional' | 'trial'>('trial');
 
+  const notifyPersistence = (pred: PredictionRecord) => {
+    const p = pred.persistence;
+    if (!p) {
+      addToast(`Prediction generated: ${pred.predicted_yield} ${pred.unit}`, 'success');
+      return;
+    }
+    if (p.saved_to_supabase) {
+      addToast(`Prediction generated & saved to Supabase: ${pred.predicted_yield} ${pred.unit}`, 'success');
+    } else if (p.saved_to_sqlite) {
+      addToast(
+        `Prediction generated (${pred.predicted_yield} ${pred.unit}) & cached locally. Supabase save pending: ${p.error || 'Check schema/key'}`,
+        'warning'
+      );
+    } else {
+      addToast(
+        `Prediction generated (${pred.predicted_yield} ${pred.unit}), but database save failed: ${p.error || 'Unknown error'}`,
+        'warning'
+      );
+    }
+  };
+
   const handleGenerate = async (inputs: PredictionInputs) => {
     setIsLoading(true);
     try {
       const result = await apiService.predict(inputs);
       setCurrentPrediction(result);
       await refreshHistory();
-      addToast(`Prediction generated successfully: ${result.predicted_yield} ${result.unit}`, 'success');
-    } catch (err) {
+      notifyPersistence(result);
+    } catch (err: any) {
       console.error(err);
-      addToast('Failed to generate prediction from backend', 'error');
+      addToast(err?.message || 'Failed to generate prediction from backend', 'error');
     } finally {
       setIsLoading(false);
     }
@@ -37,6 +58,7 @@ export const YieldPrediction: React.FC<YieldPredictionProps> = ({ onOpenReportMo
   const handleTrialGenerated = async (pred: PredictionRecord) => {
     setCurrentPrediction(pred);
     await refreshHistory();
+    notifyPersistence(pred);
   };
 
   const handleDownloadPDF = () => {
@@ -110,17 +132,19 @@ export const YieldPrediction: React.FC<YieldPredictionProps> = ({ onOpenReportMo
       </div>
 
       {/* TWO-COLUMN LAYOUT MATCHING REFERENCE SCREENSHOT */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN: Input Parameters Form (7 cols) */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="flex items-center justify-between px-1">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        {/* LEFT COLUMN: Input Parameters Form (7 cols on xl) */}
+        <div className="xl:col-span-7 space-y-4 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
             <h2 className="text-sm sm:text-base font-bold uppercase tracking-wider text-forest-900 dark:text-white flex items-center gap-2">
-              <Sprout className="w-4 h-4 text-emerald-600" />
-              {predictionMode === 'trial' 
-                ? 'Sugarcane Multi-Varietal Field Trial Inputs (120 Trials Benchmark)'
-                : 'Environmental & Agricultural Inputs'}
+              <Sprout className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>
+                {predictionMode === 'trial' 
+                  ? 'Sugarcane Multi-Varietal Field Trial Inputs (120 Trials Benchmark)'
+                  : 'Environmental & Agricultural Inputs'}
+              </span>
             </h2>
-            <span className="text-xs font-semibold text-emerald-600">
+            <span className="text-xs font-semibold text-emerald-600 whitespace-nowrap shrink-0">
               Live Validation Active
             </span>
           </div>
@@ -136,16 +160,13 @@ export const YieldPrediction: React.FC<YieldPredictionProps> = ({ onOpenReportMo
           )}
         </div>
 
-        {/* RIGHT COLUMN: Output Prediction Result & Model Insights (5 cols) */}
-        <div className="lg:col-span-5 space-y-6">
-          <div className="flex items-center justify-between px-1">
+        {/* RIGHT COLUMN: Output Prediction Result & Model Insights (5 cols on xl) */}
+        <div className="xl:col-span-5 space-y-6 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
             <h2 className="text-sm sm:text-base font-bold uppercase tracking-wider text-forest-900 dark:text-white flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              Machine Learning Output
+              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>Machine Learning Output</span>
             </h2>
-            <span className="text-[11px] font-mono text-slate-400">
-              ID: {currentPrediction.id}
-            </span>
           </div>
 
           {/* Large Result Card */}

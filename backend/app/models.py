@@ -61,6 +61,12 @@ class InsightsData(BaseModel):
     top_influencing_factors: List[str]
     confidence_explanation: str
 
+class PersistenceInfo(BaseModel):
+    saved_to_supabase: bool
+    saved_to_sqlite: bool
+    storage_backend: str
+    error: Optional[str] = None
+
 class PredictResponse(BaseModel):
     id: str
     timestamp: str
@@ -79,6 +85,7 @@ class PredictResponse(BaseModel):
     feature_importance: List[FeatureImportanceItem]
     insights: InsightsData
     status: str
+    persistence: Optional[PersistenceInfo] = None
 
 class ScenarioResponse(BaseModel):
     id: str
@@ -92,17 +99,18 @@ class ScenarioResponse(BaseModel):
     risk_level: str
     model_outputs: Dict[str, ModelEvaluation]
     insights: InsightsData
+    persistence: Optional[PersistenceInfo] = None
 
 class SugarcaneTrialPredictRequest(BaseModel):
-    rainfall_mm: float = Field(1450.0, ge=300.0, le=3000.0, description="Annual / seasonal rainfall in mm")
-    avg_temperature_celsius: float = Field(32.5, ge=15.0, le=50.0, description="Average temperature in °C")
-    sunlight_hours_per_day: float = Field(8.5, ge=4.0, le=14.0, description="Mean daily sunshine hours")
-    nitrogen_n_kg_per_acre: float = Field(180.0, ge=50.0, le=350.0, description="Nitrogen applied in kg/acre")
-    phosphorus_p_kg_per_acre: float = Field(65.0, ge=20.0, le=150.0, description="Phosphorus applied in kg/acre")
-    potassium_k_kg_per_acre: float = Field(80.0, ge=20.0, le=200.0, description="Potassium applied in kg/acre")
+    rainfall_mm: float = Field(1450.0, ge=0.0, le=5000.0, description="Annual / seasonal rainfall in mm")
+    avg_temperature_celsius: float = Field(32.5, ge=5.0, le=55.0, description="Average temperature in °C")
+    sunlight_hours_per_day: float = Field(8.5, ge=1.0, le=16.0, description="Mean daily sunshine hours")
+    nitrogen_n_kg_per_acre: float = Field(180.0, ge=0.0, le=500.0, description="Nitrogen applied in kg/acre")
+    phosphorus_p_kg_per_acre: float = Field(65.0, ge=0.0, le=300.0, description="Phosphorus applied in kg/acre")
+    potassium_k_kg_per_acre: float = Field(80.0, ge=0.0, le=400.0, description="Potassium applied in kg/acre")
     soil_type: str = Field("Alluvial", description="Alluvial, Red Soil, Clay Loam, or Sandy Loam")
-    crop_duration_days: int = Field(380, ge=250, le=500, description="Crop duration from planting to harvest in days")
-    irrigation_frequency_per_month: int = Field(3, ge=1, le=10, description="Monthly irrigation events")
+    crop_duration_days: int = Field(380, ge=150, le=550, description="Crop duration from planting to harvest in days")
+    irrigation_frequency_per_month: int = Field(3, ge=0, le=20, description="Monthly irrigation events")
     pest_control_applied: int = Field(1, ge=0, le=1, description="1 if pest control applied, 0 otherwise")
     seed_variety: str = Field("Co86032", description="Sugarcane variety: Co86032, Co0238, or CoM0265")
 

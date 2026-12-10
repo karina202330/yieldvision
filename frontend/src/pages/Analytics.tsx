@@ -28,7 +28,7 @@ export const Analytics: React.FC = () => {
       optimalTemp: '32.5 °C',
       soilType: 'Deep Alluvial & Loamy Soils',
       cropDuration: '360 - 380 days',
-      ensembleR2: '0.9993',
+      ensembleR2: '0.9804',
       tillering: 'High early tillering (8-10 tillers/clump)',
       keyFactor: 'High sucrose content (19.5% brix) & drought tolerance'
     },
@@ -40,7 +40,7 @@ export const Analytics: React.FC = () => {
       optimalTemp: '34.0 °C',
       soilType: 'Heavy Clay Loam & Alluvial',
       cropDuration: '380 - 420 days',
-      ensembleR2: '0.9997',
+      ensembleR2: '0.9804',
       tillering: 'Profuse tillering & thick solid canes',
       keyFactor: 'High tonnage biomass & salinity/alkalinity resilience'
     },
@@ -52,7 +52,7 @@ export const Analytics: React.FC = () => {
       optimalTemp: '30.2 °C',
       soilType: 'Well-drained Loam & Red Soil',
       cropDuration: '320 - 340 days',
-      ensembleR2: '0.9995',
+      ensembleR2: '0.9804',
       tillering: 'Rapid canopy closure & early millable stalks',
       keyFactor: 'Fast sugar accumulation & winter frost tolerance'
     }

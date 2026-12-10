@@ -64,7 +64,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
             <div>
               <span className="font-semibold text-[#10231D] text-sm block">5-Model Ensemble Architecture</span>
               <p className="text-[#65756E] mt-0.5 leading-normal">
-                Powered by a weighted Voting Regressor combining Support Vector Regression, Random Forest, Decision Tree, and Linear Regression with verified R² = 0.9993.
+                Powered by a weighted Voting Regressor combining Support Vector Regression, Random Forest, Decision Tree, and Linear Regression with verified 5-fold CV R² = 0.9804.
               </p>
             </div>
           </div>

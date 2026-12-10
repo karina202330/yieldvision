@@ -11,7 +11,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onPredictClick,
   onExploreClick,
 }) => {
-  const [modelPrecision, setModelPrecision] = useState('R² = 0.9993 (5 Estimators)');
+  const [modelPrecision, setModelPrecision] = useState('R² = 0.9804 (5 Estimators)');
   const [trialCount, setTrialCount] = useState('120 Trial Records');
 
   // Load real backend performance benchmarks

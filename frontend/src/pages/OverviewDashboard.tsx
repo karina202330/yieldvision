@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { YieldAI } from '../components/dashboard/YieldAI';
 import { FarmerAdviceCard } from '../components/farmer/FarmerAdviceCard';
+import { ProjectInfoBanner } from '../components/dashboard/ProjectInfoBanner';
 
 export const OverviewDashboard: React.FC = () => {
   const { crop, location, season, setCurrentPage, currentPrediction, farmerMode, t } = useApp();
@@ -53,10 +54,16 @@ export const OverviewDashboard: React.FC = () => {
 
   const yieldTrend = dashboardData?.yield_trend || [];
   const weatherTrend = dashboardData?.weather_trend || [];
-  const featImp = currentPrediction.feature_importance || [];
+  const featImp = (dashboardData?.feature_importance && dashboardData.feature_importance.length > 0)
+    ? dashboardData.feature_importance
+    : (currentPrediction.feature_importance || []);
+  const maxRainfall = Math.max(1, ...weatherTrend.map((m: any) => Number(m.rainfall) || 0));
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
+      {/* YieldVision Project Information Banner (Dashboard only) */}
+      <ProjectInfoBanner />
+
       {/* Page Title & Subtitle */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -91,7 +98,7 @@ export const OverviewDashboard: React.FC = () => {
       )}
 
       {/* TOP 4 KPI CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {/* 1. Predicted Yield */}
         <GlassCard hoverEffect padding="md" className="relative overflow-hidden">
           <div className="flex items-start justify-between text-slate-500 dark:text-slate-400 mb-2 gap-2">
@@ -113,7 +120,7 @@ export const OverviewDashboard: React.FC = () => {
           </div>
           <div className="flex items-center gap-1.5 mt-3 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
             <ArrowUpRight className="w-3.5 h-3.5" />
-            <span>+4.8% vs 5-yr Regional Normal</span>
+            <span>{kpi.yield_delta_text || `+4.8% vs 5-yr ${location} Normal`}</span>
           </div>
         </GlassCard>
 
@@ -158,11 +165,11 @@ export const OverviewDashboard: React.FC = () => {
               {kpi.climate_risk}
             </span>
             <span className="text-xs font-semibold text-slate-400">
-              ONI -0.35°C
+              {kpi.oni_label || 'ONI -0.35°C'}
             </span>
           </div>
           <div className="flex items-center gap-1.5 mt-3 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
-            <span>Pre-Monsoon Thermal Shift</span>
+            <span>{kpi.risk_note || 'Pre-Monsoon Thermal Shift'}</span>
           </div>
         </GlassCard>
 
@@ -274,7 +281,7 @@ export const OverviewDashboard: React.FC = () => {
                 <div className="flex-1 mx-3 h-2 bg-slate-100 dark:bg-forest-950 rounded-full overflow-hidden">
                   <div 
                     className="h-full bg-blue-500 rounded-full" 
-                    style={{ width: `${Math.min(100, (m.rainfall / 380) * 100)}%` }} 
+                    style={{ width: `${Math.min(100, (m.rainfall / maxRainfall) * 100)}%` }} 
                   />
                 </div>
                 <div className="text-right w-24 space-x-2 font-mono text-[11px]">
@@ -286,7 +293,7 @@ export const OverviewDashboard: React.FC = () => {
           </div>
 
           <p className="text-[11px] text-slate-400 leading-relaxed pt-2 border-t border-slate-100 dark:border-forest-800">
-            Monsoon rainfall peak in July (380mm) provides vital vegetative surge for sugarcane stool expansion.
+            {kpi.weather_summary || `Seasonal rainfall in ${location} supports vegetative sugarcane stool expansion.`}
           </p>
         </GlassCard>
 

@@ -57,6 +57,13 @@ export interface PredictionInputs {
   pest_control_applied?: number;
 }
 
+export interface PersistenceInfo {
+  saved_to_supabase: boolean;
+  saved_to_sqlite: boolean;
+  storage_backend: string;
+  error?: string | null;
+}
+
 export interface PredictionRecord {
   id: string;
   timestamp: string;
@@ -76,6 +83,7 @@ export interface PredictionRecord {
   feature_importance: FeatureImportanceItem[];
   insights: ModelInsights;
   status: string;
+  persistence?: PersistenceInfo;
 }
 
 export interface ScenarioItem {

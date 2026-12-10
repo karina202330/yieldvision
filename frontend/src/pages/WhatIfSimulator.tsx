@@ -252,9 +252,9 @@ export const WhatIfSimulator: React.FC = () => {
       </GlassCard>
 
       {/* TWO COLUMN INTERACTIVE CONTROLS & COMPARISONS */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* LEFT COLUMN: Parametric Sliders (7 cols) */}
-        <div className="lg:col-span-7 space-y-4">
+        <div className="xl:col-span-7 space-y-4 min-w-0">
           <GlassCard padding="md" className="space-y-5">
             <div className="flex items-center justify-between border-b border-emerald-500/10 pb-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-forest-900 dark:text-white flex items-center gap-1.5">
@@ -415,7 +415,7 @@ export const WhatIfSimulator: React.FC = () => {
         </div>
 
         {/* RIGHT COLUMN: Scenario Comparison & Saved Scenarios (5 cols) */}
-        <div className="lg:col-span-5 space-y-5">
+        <div className="xl:col-span-5 space-y-5 min-w-0">
           {/* Scenario Name & Description */}
           <GlassCard padding="md" className="space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-forest-900 dark:text-white">

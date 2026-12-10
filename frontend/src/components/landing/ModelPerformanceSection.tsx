@@ -27,53 +27,53 @@ export const ModelPerformanceSection: React.FC = () => {
   const benchmarks = performanceData?.benchmarks || [
     {
       model: 'Voting Regressor',
-      mae: 2.122,
-      mse: 7.771,
-      rmse: 2.788,
-      r2: 0.9993,
+      mae: 10.636,
+      mse: 219.567,
+      rmse: 14.542,
+      r2: 0.9804,
       rank: 1,
       status: 'Selected Meta-Estimator',
-      weight: '45% SVR + 25% DT + 20% RF + 10% LR',
+      weight: '35% RF + 35% SVR + 20% DT + 10% LR',
     },
     {
-      model: 'Support Vector Regression (SVR)',
-      mae: 1.582,
-      mse: 3.913,
-      rmse: 1.978,
-      r2: 0.9997,
+      model: 'Linear Regression',
+      mae: 14.970,
+      mse: 354.143,
+      rmse: 18.600,
+      r2: 0.9697,
       rank: 2,
-      status: 'Best Single Estimator (45% wt)',
-      weight: '45% (Voting)',
-    },
-    {
-      model: 'Decision Tree',
-      mae: 1.867,
-      mse: 6.124,
-      rmse: 2.475,
-      r2: 0.9995,
-      rank: 3,
-      status: 'Sub-Estimator (25% wt)',
-      weight: '25% (Voting)',
+      status: 'Baseline Linear Anchor (10% wt)',
+      weight: '10% (Voting)',
     },
     {
       model: 'Random Forest',
-      mae: 3.196,
-      mse: 18.172,
-      rmse: 4.263,
-      r2: 0.9984,
+      mae: 12.663,
+      mse: 339.431,
+      rmse: 17.537,
+      r2: 0.9689,
+      rank: 3,
+      status: 'Sub-Estimator (35% wt)',
+      weight: '35% (Voting)',
+    },
+    {
+      model: 'Decision Tree',
+      mae: 14.453,
+      mse: 351.543,
+      rmse: 18.419,
+      r2: 0.9683,
       rank: 4,
       status: 'Sub-Estimator (20% wt)',
       weight: '20% (Voting)',
     },
     {
-      model: 'Linear Regression',
-      mae: 11.313,
-      mse: 282.836,
-      rmse: 16.818,
-      r2: 0.9754,
+      model: 'Support Vector Regression (SVR)',
+      mae: 12.764,
+      mse: 410.321,
+      rmse: 19.935,
+      r2: 0.9667,
       rank: 5,
-      status: 'Baseline Linear Anchor (10% wt)',
-      weight: '10% (Voting)',
+      status: 'Sub-Estimator (35% wt)',
+      weight: '35% (Voting)',
     },
   ];
 
@@ -179,9 +179,9 @@ export const ModelPerformanceSection: React.FC = () => {
                       <td className="py-4 px-4">
                         <span
                           className={`font-mono font-semibold ${
-                            row.r2 >= 0.999
+                            row.r2 >= 0.98
                               ? 'text-emerald-700'
-                              : row.r2 >= 0.99
+                              : row.r2 >= 0.96
                               ? 'text-[#073B2A]'
                               : 'text-amber-700'
                           }`}

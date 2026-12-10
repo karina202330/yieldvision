@@ -54,8 +54,8 @@ export const PlatformOverviewSection: React.FC = () => {
       title: 'Model Performance & Benchmarks',
       subtitle: 'Ensemble Validation & Architecture',
       description:
-        'Inspect cross-validation benchmarks across Voting Regressor (R² = 0.9993), Random Forest, XGBoost, and Gradient Boosting calibrated on verified Indian trials.',
-      badge: 'R² = 0.9993',
+        'Inspect cross-validation benchmarks across Voting Regressor (R² = 0.9804), Random Forest, SVR, and Decision Tree calibrated on verified Indian trials.',
+      badge: 'R² = 0.9804',
       badgeColor: 'bg-purple-100 text-purple-800',
       icon: BarChart3,
       actionText: 'Inspect Model Benchmarks',

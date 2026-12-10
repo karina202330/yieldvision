@@ -33,6 +33,8 @@ export const PredictionHistory: React.FC = () => {
   const [selectedRecord, setSelectedRecord] = useState<PredictionRecord | null>(null);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [isExportingPdf, setIsExportingPdf] = useState<boolean>(false);
+  const [page, setPage] = useState<number>(1);
+  const pageSize = 10;
 
   // Filter logic
   let filtered = historyList.filter(item => {
@@ -277,7 +279,9 @@ export const PredictionHistory: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                filtered.map(row => (
+                filtered
+                  .slice((Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize))) - 1) * pageSize, Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize))) * pageSize)
+                  .map(row => (
                   <tr key={row.id} className="hover:bg-emerald-50/40 dark:hover:bg-forest-800/40 transition-colors">
                     <td className="py-3 px-4">
                       <div className="font-bold text-forest-900 dark:text-white font-mono text-[11px]">
@@ -363,6 +367,29 @@ export const PredictionHistory: React.FC = () => {
             </tbody>
           </table>
         </div>
+        {filtered.length > pageSize && (
+          <div className="flex items-center justify-between px-4 py-3 border-t border-slate-100 dark:border-forest-800/60 text-xs text-slate-500">
+            <span>
+              Page {Math.min(page, Math.ceil(filtered.length / pageSize))} of {Math.ceil(filtered.length / pageSize)} ({filtered.length} records)
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                disabled={page <= 1}
+                className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-forest-700 disabled:opacity-40 hover:bg-emerald-50 dark:hover:bg-forest-800 font-semibold transition-colors"
+              >
+                Previous
+              </button>
+              <button
+                onClick={() => setPage(p => Math.min(Math.ceil(filtered.length / pageSize), p + 1))}
+                disabled={page >= Math.ceil(filtered.length / pageSize)}
+                className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-forest-700 disabled:opacity-40 hover:bg-emerald-50 dark:hover:bg-forest-800 font-semibold transition-colors"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </GlassCard>
 
       {/* DETAIL MODAL */}

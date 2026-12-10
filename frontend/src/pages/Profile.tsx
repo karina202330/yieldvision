@@ -73,7 +73,7 @@ export const Profile: React.FC = () => {
           </div>
           <div>
             <span className="text-[10.5px] uppercase font-bold text-slate-400">Model Rank</span>
-            <p className="text-xl font-black text-blue-600 mt-0.5">Voting (0.999 R²)</p>
+            <p className="text-xl font-black text-blue-600 mt-0.5">Voting (0.980 R²)</p>
           </div>
         </div>
       </GlassCard>

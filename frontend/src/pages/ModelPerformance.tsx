@@ -25,59 +25,59 @@ export const ModelPerformance: React.FC = () => {
 
   const benchmarkMatrix = isTrialDataset ? [
     {
-      model: 'Support Vector Regression (SVR)',
-      mae: 1.582,
-      mse: 3.913,
-      rmse: 1.978,
-      r2: 0.9997,
-      prediction: 484.30,
-      rank: 1,
-      status: 'Best Single Estimator (45% wt)',
-      weight: '45%'
-    },
-    {
-      model: 'Decision Tree',
-      mae: 1.867,
-      mse: 6.124,
-      rmse: 2.475,
-      r2: 0.9995,
-      prediction: 485.30,
-      rank: 2,
-      status: 'Sub-Estimator (25% wt)',
-      weight: '25%'
-    },
-    {
       model: 'Voting Regressor',
-      mae: 2.122,
-      mse: 7.771,
-      rmse: 2.788,
-      r2: 0.9993,
+      mae: 10.636,
+      mse: 219.567,
+      rmse: 14.542,
+      r2: 0.9804,
       prediction: 484.29,
-      rank: 3,
+      rank: 1,
       status: 'Primary Meta-Estimator',
-      weight: '45% SVR + 25% DT + 20% RF + 10% LR'
+      weight: '35% RF + 35% SVR + 20% DT + 10% LR'
+    },
+    {
+      model: 'Linear Regression',
+      mae: 14.970,
+      mse: 354.143,
+      rmse: 18.600,
+      r2: 0.9697,
+      prediction: 481.53,
+      rank: 2,
+      status: 'Baseline Anchor (10% wt)',
+      weight: '10%'
     },
     {
       model: 'Random Forest',
-      mae: 3.196,
-      mse: 18.172,
-      rmse: 4.263,
-      r2: 0.9984,
+      mae: 12.663,
+      mse: 339.431,
+      rmse: 17.537,
+      r2: 0.9689,
       prediction: 484.38,
+      rank: 3,
+      status: 'Sub-Estimator (35% wt)',
+      weight: '35%'
+    },
+    {
+      model: 'Decision Tree',
+      mae: 14.453,
+      mse: 351.543,
+      rmse: 18.419,
+      r2: 0.9683,
+      prediction: 485.30,
       rank: 4,
       status: 'Sub-Estimator (20% wt)',
       weight: '20%'
     },
     {
-      model: 'Linear Regression',
-      mae: 11.313,
-      mse: 282.836,
-      rmse: 16.818,
-      r2: 0.9754,
-      prediction: 481.53,
+      model: 'Support Vector Regression (SVR)',
+      mae: 12.764,
+      mse: 410.321,
+      rmse: 19.935,
+      r2: 0.9667,
+      prediction: 484.30,
       rank: 5,
-      status: 'Baseline Anchor (10% wt)',
-      weight: '10%'
+      status: 'Sub-Estimator (35% wt)',
+      weight: '35%'
     }
   ] : [
     {
@@ -182,11 +182,11 @@ export const ModelPerformance: React.FC = () => {
             </h2>
             <p className="text-xs text-slate-400">
               {isTrialDataset 
-                ? 'Empirically weighted soft voting regressor optimized on 120 ICAR multi-varietal field trials'
+                ? 'Empirically weighted soft voting regressor calibrated via 5-fold CV on 90 unique ICAR multi-varietal field trials'
                 : 'Multi-model soft weighted averaging pipeline dampening individual estimator biases'}
             </p>
           </div>
-          <MetricPill label={isTrialDataset ? "Ensemble R²: 0.9993" : "Optimal Calibration"} variant="emerald" />
+          <MetricPill label={isTrialDataset ? "Ensemble R²: 0.9804" : "Optimal Calibration"} variant="emerald" />
         </div>
 
         {/* Visual Pipeline Flow */}
@@ -194,24 +194,24 @@ export const ModelPerformance: React.FC = () => {
           {/* 4 Base Models */}
           <div className="md:col-span-3 grid grid-cols-2 gap-2.5">
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-forest-950/60 border border-slate-200 dark:border-forest-800">
-              <span className="text-[10px] font-bold uppercase text-blue-600">{isTrialDataset ? 'Weight: 45%' : 'Weight: 25%'}</span>
+              <span className="text-[10px] font-bold uppercase text-blue-600">{isTrialDataset ? 'Weight: 35%' : 'Weight: 25%'}</span>
               <p className="text-xs font-bold text-forest-900 dark:text-white mt-0.5">Support Vector (SVR)</p>
-              <p className="text-[10px] text-slate-400">{isTrialDataset ? 'R² = 0.9997 (Best Single)' : 'RBF Kernel (C=8.0)'}</p>
+              <p className="text-[10px] text-slate-400">{isTrialDataset ? 'R² = 0.9667 (RBF Kernel)' : 'RBF Kernel (C=8.0)'}</p>
             </div>
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-forest-950/60 border border-slate-200 dark:border-forest-800">
-              <span className="text-[10px] font-bold uppercase text-purple-600">{isTrialDataset ? 'Weight: 25%' : 'Weight: 20%'}</span>
+              <span className="text-[10px] font-bold uppercase text-purple-600">{isTrialDataset ? 'Weight: 20%' : 'Weight: 20%'}</span>
               <p className="text-xs font-bold text-forest-900 dark:text-white mt-0.5">Decision Tree</p>
-              <p className="text-[10px] text-slate-400">{isTrialDataset ? 'R² = 0.9995 (Non-linear)' : 'Depth Regulated (d=7)'}</p>
+              <p className="text-[10px] text-slate-400">{isTrialDataset ? 'R² = 0.9683 (Depth=4)' : 'Depth Regulated (d=7)'}</p>
             </div>
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-forest-950/60 border border-slate-200 dark:border-forest-800">
-              <span className="text-[10px] font-bold uppercase text-emerald-600">{isTrialDataset ? 'Weight: 20%' : 'Weight: 40%'}</span>
+              <span className="text-[10px] font-bold uppercase text-emerald-600">{isTrialDataset ? 'Weight: 35%' : 'Weight: 40%'}</span>
               <p className="text-xs font-bold text-forest-900 dark:text-white mt-0.5">Random Forest</p>
-              <p className="text-[10px] text-slate-400">{isTrialDataset ? '100 Bagged Trees' : '120 Bagged Trees'}</p>
+              <p className="text-[10px] text-slate-400">{isTrialDataset ? 'R² = 0.9689 (100 Trees)' : '120 Bagged Trees'}</p>
             </div>
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-forest-950/60 border border-slate-200 dark:border-forest-800">
               <span className="text-[10px] font-bold uppercase text-amber-600">{isTrialDataset ? 'Weight: 10%' : 'Weight: 15%'}</span>
               <p className="text-xs font-bold text-forest-900 dark:text-white mt-0.5">Linear Regression</p>
-              <p className="text-[10px] text-slate-400">OLS Baseline</p>
+              <p className="text-[10px] text-slate-400">{isTrialDataset ? 'R² = 0.9697 (Ridge Baseline)' : 'OLS Baseline'}</p>
             </div>
           </div>
 
@@ -227,7 +227,7 @@ export const ModelPerformance: React.FC = () => {
             <p className="text-xs font-extrabold tracking-tight">Voting Regressor</p>
             <p className="text-lg font-black">{isTrialDataset ? '484.29 Q/Acre' : (filterCrop === 'Sugarcane' ? '7.82' : '2.94') + ' T/Ha'}</p>
             <p className="text-[10px] text-emerald-200 dark:text-forest-950 font-semibold">
-              {isTrialDataset ? 'R² = 0.9993 • RMSE: 2.79 Q/A' : 'R² = 0.942 • Lowest RMSE'}
+              {isTrialDataset ? 'R² = 0.9804 • RMSE: 14.54 Q/A' : 'R² = 0.942 • Lowest RMSE'}
             </p>
           </div>
         </div>
@@ -314,7 +314,7 @@ export const ModelPerformance: React.FC = () => {
       </GlassCard>
 
       {/* METRICS VISUAL COMPARISON CHARTS */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         {/* R² Score Comparison Bar Chart */}
         <GlassCard padding="md" className="space-y-4">
           <div className="flex items-center justify-between border-b border-emerald-500/10 pb-3">

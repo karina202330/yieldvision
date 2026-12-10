@@ -3,10 +3,10 @@
   "crop": "Sugarcane",
   "target": "yield_quintal_per_acre",
   "target_unit": "quintal/acre",
-  "total_rows": 120,
+  "total_rows": 90,
   "total_columns": 12,
-  "train_rows": 96,
-  "test_rows": 24,
+  "train_rows": 72,
+  "test_rows": 18,
   "numeric_features": [
     "rainfall_mm",
     "avg_temperature_celsius",
@@ -35,89 +35,89 @@
   ],
   "evaluations": {
     "Linear Regression": {
-      "mae": 11.313,
-      "mse": 282.836,
-      "rmse": 16.818,
-      "r2": 0.9754
+      "mae": 14.97,
+      "mse": 354.143,
+      "rmse": 18.6,
+      "r2": 0.9697
     },
     "Decision Tree": {
-      "mae": 1.867,
-      "mse": 6.124,
-      "rmse": 2.475,
-      "r2": 0.9995
+      "mae": 14.453,
+      "mse": 351.543,
+      "rmse": 18.419,
+      "r2": 0.9683
     },
     "Random Forest": {
-      "mae": 3.196,
-      "mse": 18.172,
-      "rmse": 4.263,
-      "r2": 0.9984
+      "mae": 12.663,
+      "mse": 339.431,
+      "rmse": 17.537,
+      "r2": 0.9689
     },
     "Support Vector Regressor (SVR)": {
-      "mae": 1.582,
-      "mse": 3.913,
-      "rmse": 1.978,
-      "r2": 0.9997
+      "mae": 12.764,
+      "mse": 410.321,
+      "rmse": 19.935,
+      "r2": 0.9667
     },
     "Voting Regressor": {
-      "mae": 2.122,
-      "mse": 7.771,
-      "rmse": 2.788,
-      "r2": 0.9993
+      "mae": 10.636,
+      "mse": 219.567,
+      "rmse": 14.542,
+      "r2": 0.9804
     }
   },
-  "best_model": "Support Vector Regressor (SVR)",
+  "best_model": "Voting Regressor",
   "voting_weights": {
-    "SVR": 0.45,
-    "Decision Tree": 0.25,
-    "Random Forest": 0.2,
+    "Random Forest": 0.35,
+    "SVR": 0.35,
+    "Decision Tree": 0.2,
     "Linear Regression": 0.1
   },
   "feature_importances": [
     {
       "feature": "Nitrogen (N)",
-      "importance": 0.199
+      "importance": 0.1759
     },
     {
       "feature": "Crop Duration",
-      "importance": 0.1846
+      "importance": 0.1679
     },
     {
       "feature": "Phosphorus (P)",
-      "importance": 0.158
+      "importance": 0.1511
     },
     {
       "feature": "Potassium (K)",
-      "importance": 0.137
+      "importance": 0.1475
     },
     {
       "feature": "Pest Control",
-      "importance": 0.1336
+      "importance": 0.1422
     },
     {
       "feature": "Rainfall",
-      "importance": 0.0687
+      "importance": 0.1311
     },
     {
       "feature": "Avg Temperature",
-      "importance": 0.0675
+      "importance": 0.0334
     },
     {
       "feature": "Sunlight Hours",
-      "importance": 0.0289
+      "importance": 0.0303
     },
     {
       "feature": "Seed Variety",
-      "importance": 0.014
+      "importance": 0.0096
     },
     {
       "feature": "Soil Type",
-      "importance": 0.0062
+      "importance": 0.0087
     },
     {
       "feature": "Irrigation Frequency",
       "importance": 0.0025
     }
   ],
-  "training_timestamp": "2026-09-27T18:24:48.770163",
+  "training_timestamp": "2026-12-11T01:58:46.195107",
   "random_state": 42
 }

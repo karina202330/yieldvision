@@ -20,9 +20,16 @@ import {
 interface SidebarProps {
   isMobileOpen: boolean;
   setIsMobileOpen: (open: boolean) => void;
+  isDesktopOpen?: boolean;
+  setIsDesktopOpen?: (open: boolean) => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, setIsMobileOpen }) => {
+export const Sidebar: React.FC<SidebarProps> = ({
+  isMobileOpen,
+  setIsMobileOpen,
+  isDesktopOpen = true,
+  setIsDesktopOpen,
+}) => {
   const { currentPage, setCurrentPage, user, t } = useApp();
 
   const navItems = [
@@ -40,6 +47,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, setIsMobileOpen 
     setIsMobileOpen(false);
   };
 
+  const handleClose = () => {
+    setIsMobileOpen(false);
+    setIsDesktopOpen?.(false);
+  };
+
   return (
     <>
       {/* Mobile Backdrop */}
@@ -54,7 +66,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, setIsMobileOpen 
       <aside className={`
         fixed top-0 bottom-0 left-0 z-50 w-64 bg-white/95 dark:bg-[#07241A] backdrop-blur-xl border-r border-[#064E3B]/10 dark:border-emerald-500/15
         flex flex-col justify-between py-6 px-4 transition-transform duration-300 ease-in-out
-        ${isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+        ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'}
+        ${isDesktopOpen ? 'lg:translate-x-0' : 'lg:-translate-x-full'}
       `}>
         {/* Top: Logo & Title (Unified with Landing Page Brand) */}
         <div>
@@ -68,8 +81,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, setIsMobileOpen 
             </button>
 
             <button 
-              onClick={() => setIsMobileOpen(false)}
-              className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              type="button"
+              onClick={handleClose}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-emerald-50 dark:hover:bg-forest-900 transition-colors cursor-pointer"
+              title="Close sidebar"
               aria-label="Close navigation"
             >
               <X className="w-5 h-5" />

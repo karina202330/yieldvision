@@ -7,6 +7,7 @@ import { HelpInfoModal } from './components/layout/HelpInfoModal';
 import { ToastContainer } from './components/ui/ToastContainer';
 import { LoginModal } from './components/auth/LoginModal';
 import { LayoutGrid } from 'lucide-react';
+import { useAutoTranslate } from './hooks/useAutoTranslate';
 
 // Pages
 import { LandingPage } from './pages/LandingPage';
@@ -26,9 +27,12 @@ export const AppContent: React.FC = () => {
     setCurrentPage, 
     isAuthenticated, 
     setIsLoginModalOpen, 
-    setLoginRedirectPage 
+    setLoginRedirectPage,
+    language
   } = useApp();
+  useAutoTranslate(language);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(true);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   // Global Route Guard: If user is not authenticated, prevent access to dashboard, prediction, climate, etc.
@@ -108,13 +112,21 @@ export const AppContent: React.FC = () => {
       <Sidebar
         isMobileOpen={isMobileSidebarOpen}
         setIsMobileOpen={setIsMobileSidebarOpen}
+        isDesktopOpen={isDesktopSidebarOpen}
+        setIsDesktopOpen={setIsDesktopSidebarOpen}
       />
 
-      {/* Main Content Area (offset by sidebar on desktop) */}
-      <div className="lg:pl-64 flex flex-col flex-1 min-w-0">
+      {/* Main Content Area (offset by sidebar on desktop when open) */}
+      <div className={`${isDesktopSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'} flex flex-col flex-1 min-w-0 transition-[padding] duration-300 ease-in-out`}>
         {/* Top Header */}
         <Header
-          onMenuToggle={() => setIsMobileSidebarOpen((prev) => !prev)}
+          onMenuToggle={() => {
+            if (window.innerWidth >= 1024) {
+              setIsDesktopSidebarOpen((prev) => !prev);
+            } else {
+              setIsMobileSidebarOpen((prev) => !prev);
+            }
+          }}
           onOpenHelp={() => setIsHelpOpen(true)}
         />
 

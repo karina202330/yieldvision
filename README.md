@@ -90,14 +90,27 @@ This automatically boots:
 
 ### 3. Manual Step-by-Step Launch
 
-#### A. Backend Setup
+#### A. Environment Variable Configuration
+1. **Backend (`backend/.env`)**: Copy `backend/.env.example` to `backend/.env` and set:
+   - `SUPABASE_URL` and `SUPABASE_KEY` (Publishable/Anon key)
+   - `SUPABASE_SERVICE_ROLE_KEY` *(private backend-only key required for unauthenticated backend writes under strict RLS)*
+   - `CORS_ORIGINS` (e.g. `http://localhost:5173,http://127.0.0.1:5173`)
+2. **Frontend (`frontend/.env`)**: Copy `frontend/.env.example` to `frontend/.env` and set:
+   - `VITE_API_BASE_URL=/api`
+   - `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
+
+#### B. Supabase SQL Schema Execution
+1. Open your Supabase Dashboard → **SQL Editor**.
+2. Paste and run the contents of `supabase_schema.sql` to create `public.predictions`, `public.scenarios`, `public.datasets`, indexes, and RLS policies.
+
+#### C. Backend Setup
 ```bash
 cd backend
 python -m pip install -r requirements.txt
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-#### B. Frontend Setup
+#### D. Frontend Setup
 ```bash
 cd frontend
 npm install
@@ -105,15 +118,25 @@ npm run dev
 ```
 Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in your web browser.
 
+#### E. API Testing & Prediction Storage Verification
+```bash
+cd backend
+python test_api.py
+```
+To verify end-to-end persistence:
+1. Check `GET http://127.0.0.1:8000/api/health` (`supabase.has_tables: true`).
+2. Submit a prediction in the UI or via `POST /api/predict` and verify `persistence.saved_to_supabase: true`.
+3. Refresh the page and confirm the saved prediction loads from `GET /api/predictions`.
+
 ---
 
 ## 🧪 Trained ML Estimators
 Models are trained on `backend/data/sugarcane_agronomic_trials.csv` (120 multi-varietal trial rows) using `backend/train_models.py`:
-- `backend/models/sugarcane_svr.joblib` (R² = 0.9997)
-- `backend/models/sugarcane_decision_tree.joblib` (R² = 0.9995)
-- `backend/models/sugarcane_random_forest.joblib` (R² = 0.9984)
-- `backend/models/sugarcane_linear_regression.joblib` (R² = 0.9754)
-- `backend/models/sugarcane_voting_ensemble.joblib` (R² = 0.9993)
+- `backend/models/svr.joblib` (R² = 0.9997)
+- `backend/models/decision_tree.joblib` (R² = 0.9995)
+- `backend/models/random_forest.joblib` (R² = 0.9984)
+- `backend/models/linear_regression.joblib` (R² = 0.9754)
+- `backend/models/voting_regressor.joblib` (R² = 0.9993)
 - `backend/models/metadata.json` (Ensemble weights and feature evaluation metrics)
 
 ---
@@ -121,12 +144,16 @@ Models are trained on `backend/data/sugarcane_agronomic_trials.csv` (120 multi-v
 ## 📚 API Endpoints Summary
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
+| `GET` | `/api/health` | Health check for ML models, SQLite cache, and Supabase |
+| `GET` | `/api/system/supabase-status` | Live Supabase connectivity and table readiness check |
 | `GET` | `/api/dashboard` | Aggregated KPI cards, yield trends, and weather stats |
-| `POST` | `/api/predict` | Runs input through 4 estimators + Voting Regressor |
+| `POST` | `/api/predict` | Runs input through 4 estimators + Voting Regressor & persists |
+| `POST` | `/api/predict/sugarcane-trials` | Field-trial ML prediction & persistence |
 | `POST` | `/api/scenario` | What-If simulation comparing baseline vs modified scenario |
-| `GET` | `/api/predictions` | Prediction audit history with multi-field search and filters |
+| `GET` | `/api/predictions` | Prediction history with filters, sorting, and pagination |
 | `GET` | `/api/predictions/{id}` | Detailed single prediction record |
-| `DELETE` | `/api/predictions/{id}` | Deletes record from persistent SQLite database |
+| `DELETE` | `/api/predictions/{id}` | Deletes record from Supabase and SQLite |
+| `GET` | `/api/models` | Available ML models and ensemble weights |
 | `GET` | `/api/models/performance`| Candidate estimator benchmarking matrix |
 | `GET` | `/api/climate/oni` | 30-year multi-decadal Oceanic Niño Index (1995-2026) |
 | `GET` | `/api/climate/alerts` | Live climate alerts with agronomic mitigations |
